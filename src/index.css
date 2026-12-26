@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f8f6;
+  --card: #ffffff;
+  --elevated: #ffffff;
+  --muted: #ecf3ee;
+  --border: #d8e4dc;
+  --ink: #14281d;
+  --ink-secondary: #3f584a;
+  --ink-tertiary: #647c6e;
+}
+
+.dark {
+  --bg: #0c1711;
+  --card: #122119;
+  --elevated: #172b20;
+  --muted: #1b3125;
+  --border: #254032;
+  --ink: #eaf3ed;
+  --ink-secondary: #b6c9bd;
+  --ink-tertiary: #84a090;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid #15803d;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-sm transition-all duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-dark shadow-soft px-4 py-2.5;
+  }
+
+  .btn-secondary {
+    @apply btn bg-brand-tint text-brand-dark hover:bg-[#d8ecde] dark:bg-brand-tint-dark dark:text-[#86efac] dark:hover:bg-[#1a3a29] px-4 py-2.5;
+  }
+
+  .btn-outline {
+    @apply btn border border-surface-border bg-surface-card text-ink hover:bg-surface-muted px-4 py-2.5;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-secondary hover:bg-surface-muted hover:text-ink px-3 py-2;
+  }
+
+  .card {
+    @apply rounded-2xl border border-surface-border bg-surface-card shadow-soft;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-surface-border bg-surface-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-tertiary transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
+  }
+
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-ink-secondary mb-1.5;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .badge-brand {
+    @apply badge bg-brand-tint text-brand-dark dark:bg-brand-tint-dark dark:text-[#86efac];
+  }
+
+  .badge-neutral {
+    @apply badge bg-surface-muted text-ink-secondary;
+  }
+
+  .skeleton {
+    @apply rounded-xl bg-[length:200%_100%] animate-shimmer;
+    background-image: linear-gradient(90deg, var(--muted) 0%, var(--border) 50%, var(--muted) 100%);
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-float;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

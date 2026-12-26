@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build output
+dist/
+dist-ssr/
+client/dist/
+.netlify/
+
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+*.pem
+*.key
+*serviceaccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Legacy archive
+_legacy_prototype/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*.log
+.idea/

@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// ParkEasy strict Firestore security rules.
+// All mutations (bookings, prices, holds, OTP hashes, reviews, spaces, admin actions,
+// notifications, payout requests) are executed exclusively via Netlify Functions
+// using the Firebase Admin SDK so clients can never bypass pricing or anti-double-booking checks.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // Users can read only their own profile; admins can read all.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+
+      match /favourites/{spaceId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    // Public can read only verified, non-paused listings. Owners and admins can read their own.
+    match /spaces/{spaceId} {
+      allow read: if (resource.data.verificationStatus == 'verified' && resource.data.paused == false)
+                  || (isSignedIn() && resource.data.ownerId == request.auth.uid)
+                  || isAdmin();
+      allow write: if false;
+    }
+
+    // Public can read real reviews. Writes go through server verification (completed booking only).
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Bookings readable only by driver, owner, or admin. Server-only writes.
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn()
+                  && (resource.data.driverId == request.auth.uid
+                      || resource.data.ownerId == request.auth.uid
+                      || isAdmin());
+      allow write: if false;
+    }
+
+    // In-app notifications readable only by recipient.
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Demo payout requests readable only by owning host or admin.
+    match /payoutRequests/{payoutId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Strictly server-only collections (OTP hashes, rate limits, Nominatim cache).
+    match /otpChallenges/{id} {
+      allow read, write: if false;
+    }
+    match /rateLimits/{id} {
+      allow read, write: if false;
+    }
+    match /geocodeCache/{id} {
+      allow read, write: if false;
+    }
+
+    // Default deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
